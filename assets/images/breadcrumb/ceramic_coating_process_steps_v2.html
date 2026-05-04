@@ -1,0 +1,153 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --primary:#3b9eff;
+    --bg:#0a0e17;
+    --muted:rgba(255,255,255,0.55);
+  }
+  body,html{background:var(--bg);font-family:'Inter',sans-serif;color:#fff}
+  .wrapper{background:var(--bg);padding:60px 40px;position:relative}
+  @media(max-width:600px){.wrapper{padding:32px 16px}}
+
+  .rail{display:none}
+  @media(min-width:900px){
+    .rail{display:block;position:absolute;left:50%;top:0;bottom:0;width:1px;transform:translateX(-50%);z-index:1;pointer-events:none}
+    .rail-line{position:absolute;inset:0;width:1px;background:rgba(255,255,255,0.08)}
+    .rail-progress{position:absolute;top:0;left:0;width:1px;height:12.5%;background:linear-gradient(to bottom,var(--primary),rgba(59,158,255,0.3))}
+    .rail-dots{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;align-items:center}
+    .rail-dot{width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid rgba(255,255,255,0.15);flex-shrink:0;transition:border-color .3s,background .3s}
+    .rail-dot.active{border-color:var(--primary);background:var(--primary);box-shadow:0 0 8px var(--primary)}
+  }
+
+  .steps{display:flex;flex-direction:column;gap:48px}
+  @media(min-width:900px){.steps{gap:72px}}
+
+  .step{display:flex;flex-direction:column;gap:16px;position:relative;z-index:2}
+  @media(min-width:900px){
+    .step{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;align-items:center}
+    .step.even .visual{grid-column:2;grid-row:1}
+    .step.even .card{grid-column:1;grid-row:1}
+    .step.odd .visual{grid-column:1;grid-row:1}
+    .step.odd .card{grid-column:2;grid-row:1}
+  }
+
+  .visual{display:none}
+  @media(min-width:900px){
+    .visual{display:flex;align-items:center;justify-content:center;height:300px;position:relative}
+    .visual-bg{position:absolute;inset:16px;border-radius:24px;border:1px solid rgba(255,255,255,0.08);background:linear-gradient(135deg,rgba(255,255,255,0.03) 0%,rgba(10,14,23,0.3) 50%,rgba(255,255,255,0.01) 100%);overflow:hidden}
+    .visual-grid{position:absolute;inset:0;opacity:0.04;background-image:linear-gradient(var(--primary) 1px,transparent 1px),linear-gradient(90deg,var(--primary) 1px,transparent 1px);background-size:32px 32px}
+    .visual-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;height:300px;background:radial-gradient(circle,rgba(59,158,255,0.07) 0%,transparent 70%);border-radius:50%}
+
+    /* STEP 1 gets bigger num */
+    .step-1 .big-num{font-size:175px;letter-spacing:-6px}
+    .big-num{position:relative;font-size:140px;font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(59,158,255,0.35);user-select:none;letter-spacing:-4px}
+
+    .icon-orb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+    .orb-inner{position:relative}
+
+    /* glow behind the circle icon */
+    .orb-shadow{
+      position:absolute;
+      inset:-25px -40px;
+      background:rgba(48,140,232,0.18);
+      filter:blur(45px);
+      border-radius:50%;
+      z-index:0;
+    }
+
+    .orb-icon{width:72px;height:72px;border-radius:16px;background:linear-gradient(135deg,rgba(59,158,255,0.18) 0%,rgba(59,158,255,0.04) 100%);border:1px solid rgba(59,158,255,0.35);display:flex;align-items:center;justify-content:center;position:relative;z-index:2}
+    .orb-icon svg{width:32px;height:32px;stroke:var(--primary)}
+    .orb-ring1{position:absolute;inset:-32px;border-radius:50%;border:1px solid rgba(59,158,255,0.18);animation:spinCW 20s linear infinite;z-index:1}
+    .orb-ring2{position:absolute;inset:-48px;border-radius:50%;border:1px solid rgba(59,158,255,0.1);animation:spinCCW 30s linear infinite;z-index:1}
+    .orb-dot1{position:absolute;top:-4px;left:50%;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;background:var(--primary);box-shadow:0 0 8px var(--primary)}
+    .orb-dot2{position:absolute;bottom:-4px;left:50%;transform:translate(-50%,50%);width:5px;height:5px;border-radius:50%;background:rgba(59,158,255,0.6)}
+    @keyframes spinCW{to{transform:rotate(360deg)}}
+    @keyframes spinCCW{to{transform:rotate(-360deg)}}
+  }
+
+  .card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:24px}
+  .card-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+  .mobile-num{font-size:40px;font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(59,158,255,0.45);flex-shrink:0;display:block}
+  @media(min-width:900px){.mobile-num{display:none}}
+  .mobile-icon{width:44px;height:44px;border-radius:12px;background:rgba(59,158,255,0.08);border:1px solid rgba(59,158,255,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .mobile-icon svg{width:20px;height:20px;stroke:var(--primary)}
+  @media(min-width:900px){.mobile-icon{display:none}}
+  .card-title-wrap{flex:1;min-width:0}
+  .step-label{font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(59,158,255,0.75);font-weight:600;display:block;margin-bottom:4px}
+  .card-title{font-size:20px;font-weight:700;line-height:1.2;color:#fff}
+  @media(min-width:900px){.card-title{font-size:22px}}
+  .card-desc{font-size:14px;line-height:1.7;color:var(--muted);margin-bottom:16px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06)}
+  .tag{font-size:11px;padding:4px 10px;border-radius:6px;background:rgba(59,158,255,0.06);border:1px solid rgba(59,158,255,0.16);color:rgba(59,158,255,0.88)}
+</style>
+
+<div class="wrapper">
+  <div class="rail">
+    <div class="rail-line"></div>
+    <div class="rail-progress"></div>
+    <div class="rail-dots" id="railDots"></div>
+  </div>
+  <div class="steps" id="stepsContainer"></div>
+</div>
+
+<script>
+const steps=[
+  {num:'01',title:'Thorough Pre-Inspection',desc:'We assess paint condition, defects, and sensitive areas under professional lighting. Every vehicle gets a tailored plan — no one-size-fits-all.',tags:['Paint depth gauge readings','Defect mapping','Trim & sensor check'],icon:'<circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>'},
+  {num:'02',title:'Safe Wash & Decontamination',desc:'Foam pre-wash and contact wash using safe two-bucket techniques. Iron fallout, tar, and embedded contaminants are fully removed.',tags:['pH-neutral foam','Iron remover','Tar & glue dissolver'],icon:'<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>'},
+  {num:'03',title:'Mechanical Decontamination',desc:'Clay treatment eliminates bonded contamination, ensuring the paint is perfectly smooth and ready for correction.',tags:['Clay bar pass','Surface lubrication','Touch-test verification'],icon:'<circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="2"></circle>'},
+  {num:'04',title:'Paint Enhancement & Correction',desc:'Every panel is checked for paint thickness before refining. We safely remove 85–95% of swirls, scratches and imperfections.',tags:['Multi-stage polishing','Defect removal','Gloss restoration'],icon:'<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>'},
+  {num:'05',title:'Panel Preparation',desc:'Paint is cleansed with professional-grade panel wipe. This ensures optimal bonding of the ceramic coating to the surface.',tags:['IPA wipe-down','Residue check','Bonding readiness'],icon:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"/>'},
+  {num:'06',title:'Ceramic Coating Application',desc:'Certified premium ceramic coating installation. This forms a durable, high-gloss protective layer on your vehicle.',tags:['C6 / CarPro certified','Panel-by-panel layering','Cross-hatch leveling'],icon:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>'},
+  {num:'07',title:'Quality Check & Curing',desc:'Every panel inspected under professional lighting. The vehicle cures in a controlled environment for maximum durability.',tags:['High-intensity inspection','Controlled cure','Hydrophobic test'],icon:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>'},
+  {num:'08',title:'Handover & Aftercare',desc:'You receive care instructions, a physical warranty card, and ongoing aftercare guidance and support.',tags:['Warranty card','Aftercare kit guidance','Lifetime support'],icon:'<rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>'},
+];
+
+const container=document.getElementById('stepsContainer');
+const railDots=document.getElementById('railDots');
+
+steps.forEach((s,i)=>{
+  const isOdd=i%2===0;
+  const stepEl=document.createElement('div');
+  stepEl.className='step '+(isOdd?'odd':'even')+' step-'+(i+1);
+
+  const visual=`<div class="visual">
+    <div class="visual-bg">
+      <div class="visual-grid"></div>
+      <div class="visual-glow"></div>
+    </div>
+    <div class="big-num">${s.num}</div>
+    <div class="icon-orb">
+      <div class="orb-inner">
+        <div class="orb-shadow"></div>
+        <div class="orb-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg></div>
+        <div class="orb-ring1"><div class="orb-dot1"></div></div>
+        <div class="orb-ring2"><div class="orb-dot2"></div></div>
+      </div>
+    </div>
+  </div>`;
+
+  const card=`<div class="card">
+    <div class="card-header">
+      <span class="mobile-num">${s.num}</span>
+      <div class="mobile-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg></div>
+      <div class="card-title-wrap">
+        <span class="step-label">Step ${s.num} of 08</span>
+        <h3 class="card-title">${s.title}</h3>
+      </div>
+    </div>
+    <p class="card-desc">${s.desc}</p>
+    <div class="tags">${s.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+  </div>`;
+
+  stepEl.innerHTML=visual+card;
+  container.appendChild(stepEl);
+
+  if(railDots){
+    const dot=document.createElement('div');
+    dot.className='rail-dot'+(i===0?' active':'');
+    railDots.appendChild(dot);
+  }
+});
+</script>
